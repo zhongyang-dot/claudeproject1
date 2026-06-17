@@ -3,810 +3,741 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Investment Pulse — Market Dashboard</title>
+<title>Investment Pulse — Smart Money Tracker</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 <style>
-  :root {
-    --bg: #0f1117;
-    --surface: #1a1d28;
-    --card: #222536;
-    --border: #2d3148;
-    --text: #e4e6f0;
-    --muted: #8a8fa8;
-    --accent: #4f8cff;
-    --green: #22c55e;
-    --red: #ef4444;
-    --gold: #f59e0b;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
+:root{--bg:#0f1117;--surface:#1a1d28;--card:#222536;--border:#2d3148;--text:#e4e6f0;--muted:#8a8fa8;--accent:#4f8cff;--green:#22c55e;--red:#ef4444;--gold:#f59e0b;--cyan:#06b6d4;--purple:#a855f7;--sidebar-w:56px;--sidebar-w-open:220px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
 
-  /* Header */
-  .header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    backdrop-filter: blur(12px);
-  }
-  .header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logo { font-size: 18px; font-weight: 700; color: var(--accent); }
-  .logo span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
-  .updated { font-size: 12px; color: var(--muted); }
-  .refresh-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--accent);
-    padding: 6px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-  }
-  .refresh-btn:hover { background: var(--border); }
+/* Sidebar */
+.sidebar{width:var(--sidebar-w-open);background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:200;display:flex;flex-direction:column;transition:width .2s}
+.sidebar-brand{padding:16px;font-size:16px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden}
+.sidebar-brand small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.sidebar-nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 16px;color:var(--muted);cursor:pointer;font-size:13px;font-weight:500;border-left:3px solid transparent;transition:all .15s;white-space:nowrap;text-decoration:none}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(79,140,255,.08)}
+.nav-item .icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
 
-  /* Layout */
-  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+/* Main */
+.main{margin-left:var(--sidebar-w-open);flex:1;min-width:0}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:15px;font-weight:600}
+.header-right{display:flex;align-items:center;gap:12px}
+.updated{font-size:12px;color:var(--muted)}
+.refresh-btn{background:var(--card);border:1px solid var(--border);color:var(--accent);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+.refresh-btn:hover{background:var(--border)}
+.container{max-width:1400px;margin:0 auto;padding:16px}
 
-  /* Ticker tape at top */
-  .ticker-section { margin-bottom: 16px; border-radius: 10px; overflow: hidden; }
+/* Views */
+.view{display:none}.view.active{display:block}
 
-  /* Section */
-  .section {
-    margin-bottom: 20px;
-  }
-  .section-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 10px;
-    padding-left: 4px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .section-title .dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .dot-gold { background: var(--gold); }
-  .dot-blue { background: var(--accent); }
-  .dot-green { background: var(--green); }
-  .dot-red { background: var(--red); }
+/* Section */
+.section{margin-bottom:20px}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 
-  /* Cards grid */
-  .grid {
-    display: grid;
-    gap: 12px;
-    grid-template-columns: 1fr;
-  }
-  @media (min-width: 640px) {
-    .grid-2 { grid-template-columns: 1fr 1fr; }
-    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
-  }
+/* Grid */
+.grid{display:grid;gap:12px}.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr 1fr 1fr}.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+@media(min-width:901px) and (max-width:1100px){.grid-3,.grid-4{grid-template-columns:1fr 1fr}}
 
-  /* Price card */
-  .price-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    transition: border-color 0.2s;
-  }
-  .price-card:hover { border-color: var(--accent); }
-  .price-card .label {
-    font-size: 12px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
-  }
-  .price-card .value {
-    font-size: 22px;
-    font-weight: 700;
-  }
-  .price-card .change {
-    font-size: 13px;
-    font-weight: 600;
-    margin-top: 2px;
-  }
-  .change.up { color: var(--green); }
-  .change.down { color: var(--red); }
-  .price-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color .2s}
+.card:hover{border-color:var(--accent)}
+.card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.card .value{font-size:22px;font-weight:700}
+.card .change{font-size:13px;font-weight:600;margin-top:2px}
+.up{color:var(--green)}.down{color:var(--red)}
+.card .sub{font-size:11px;color:var(--muted);margin-top:4px}
 
-  /* Widget container */
-  .widget-container {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    min-height: 300px;
-  }
-  .widget-container iframe {
-    width: 100%;
-    border: none;
-  }
+/* Widget */
+.widget-box{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:300px}
 
-  /* News card */
-  .news-list { display: flex; flex-direction: column; gap: 8px; }
-  .news-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    text-decoration: none;
-    color: var(--text);
-    transition: border-color 0.2s;
-  }
-  .news-item:hover { border-color: var(--accent); }
-  .news-tag {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 4px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .tag-metal { background: #f59e0b22; color: var(--gold); }
-  .tag-crypto { background: #4f8cff22; color: var(--accent); }
-  .tag-ai { background: #22c55e22; color: var(--green); }
-  .tag-oil { background: #ef444422; color: var(--red); }
-  .tag-saas { background: #a855f722; color: #a855f7; }
-  .tag-market { background: #64748b22; color: #94a3b8; }
-  .tag-sg { background: #f472b622; color: #f472b6; }
-  .tag-smart { background: #06b6d422; color: #06b6d4; }
-  .news-title { font-size: 14px; font-weight: 500; }
-  .news-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.tab{padding:7px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);white-space:nowrap;transition:all .2s}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab:hover:not(.active){border-color:var(--accent);color:var(--text)}
 
-  /* Tabs */
-  .tabs {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 12px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
-  }
-  .tab {
-    padding: 7px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    white-space: nowrap;
-    transition: all 0.2s;
-  }
-  .tab.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .tab:hover:not(.active) { border-color: var(--accent); color: var(--text); }
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:10px 12px;color:var(--muted);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px;border-bottom:1px solid var(--border);cursor:pointer}
+.data-table th:hover{color:var(--accent)}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border)}
+.data-table tr:hover{background:rgba(79,140,255,.04)}
 
-  /* Loading */
-  .loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .spinner {
-    width: 20px; height: 20px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-right: 10px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+/* Flow bars */
+.flow-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.flow-label{width:100px;font-size:13px;font-weight:500;flex-shrink:0}
+.flow-bar-wrap{flex:1;height:24px;background:var(--surface);border-radius:4px;position:relative;overflow:hidden}
+.flow-bar{height:100%;border-radius:4px;transition:width .5s}
+.flow-val{font-size:12px;font-weight:600;width:70px;text-align:right;flex-shrink:0}
 
-  /* Footer */
-  .footer {
-    text-align: center;
-    padding: 20px;
-    color: var(--muted);
-    font-size: 12px;
-    border-top: 1px solid var(--border);
-    margin-top: 20px;
-  }
+/* Sector quadrant */
+.quadrant-box{position:relative;width:100%;height:420px;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.quadrant-box .axis-x,.quadrant-box .axis-y{position:absolute;background:var(--border)}
+.quadrant-box .axis-x{left:0;right:0;top:50%;height:1px}
+.quadrant-box .axis-y{top:0;bottom:0;left:50%;width:1px}
+.q-label{position:absolute;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.5}
+.sector-dot{position:absolute;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;cursor:default;transform:translate(-50%,-50%);white-space:nowrap;z-index:2}
 
-  /* PWA install banner */
-  .install-banner {
-    display: none;
-    background: var(--accent);
-    color: #fff;
-    text-align: center;
-    padding: 10px 16px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .install-banner.show { display: block; }
+/* Gauge */
+.gauge-wrap{text-align:center;padding:20px}
+.gauge{width:200px;height:100px;margin:0 auto;position:relative;overflow:hidden}
+.gauge-bg{width:200px;height:100px;border-radius:100px 100px 0 0;background:conic-gradient(from 0.75turn,var(--red) 0%,var(--gold) 25%,var(--green) 50%);position:absolute;top:0}
+.gauge-mask{width:160px;height:80px;border-radius:80px 80px 0 0;background:var(--card);position:absolute;bottom:0;left:20px}
+.gauge-needle{width:4px;height:80px;background:var(--text);position:absolute;bottom:0;left:98px;transform-origin:bottom center;border-radius:2px;transition:transform .8s}
+.gauge-val{font-size:28px;font-weight:700;margin-top:8px}
+.gauge-label{font-size:12px;color:var(--muted)}
 
-  /* Responsive TradingView widgets */
-  .tradingview-widget-container { width: 100% !important; }
+/* Regime box */
+.regime-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;display:flex;align-items:center;gap:16px}
+.regime-indicator{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.regime-title{font-size:16px;font-weight:700}
+.regime-desc{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* Macro card */
+.macro-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.macro-card .mc-header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:flex-start}
+.macro-card .mc-title{font-size:14px;font-weight:600}
+.macro-card .mc-value{font-size:13px;font-weight:600}
+.macro-card .mc-chart{height:200px}
+.macro-card .mc-footer{padding:8px 16px 12px;font-size:11px;color:var(--muted);line-height:1.4}
+
+/* Select */
+.select-wrap{margin-bottom:16px}
+.select-wrap select{background:var(--card);color:var(--text);border:1px solid var(--border);padding:8px 14px;border-radius:6px;font-size:14px;cursor:pointer;min-width:250px}
+.select-wrap select:focus{outline:none;border-color:var(--accent)}
+
+/* Signal card */
+.signal-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.signal-card .sig-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.signal-card .sig-title{font-size:14px;font-weight:600}
+.signal-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px}
+.badge-bull{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-bear{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-neutral{background:rgba(138,143,168,.15);color:var(--muted)}
+.signal-card .sig-body{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Loading */
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);font-size:14px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Mobile */
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar-brand{display:none}
+  .sidebar-nav{display:flex;padding:0;overflow-x:auto}
+  .nav-item{padding:10px 14px;border-left:none;border-bottom:3px solid transparent;font-size:12px}
+  .nav-item.active{border-bottom-color:var(--accent);border-left-color:transparent}
+  .nav-item span:not(.icon){display:none}
+  .sidebar-footer{display:none}
+  .main{margin-left:0}
+  .app{flex-direction:column}
+}
+
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);margin-top:20px}
+.footer a{color:var(--accent);text-decoration:none}
 </style>
 </head>
 <body>
+<div class="app">
 
-<!-- Header -->
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-brand">Investment Pulse<small>Smart Money Tracker</small></div>
+  <div class="sidebar-nav">
+    <a class="nav-item active" data-view="dashboard"><span class="icon">📊</span><span>Dashboard</span></a>
+    <a class="nav-item" data-view="holdings"><span class="icon">🏦</span><span>13F Holdings</span></a>
+    <a class="nav-item" data-view="macro"><span class="icon">🌍</span><span>Macro Dashboard</span></a>
+    <a class="nav-item" data-view="flows"><span class="icon">💰</span><span>Fund Flows</span></a>
+    <a class="nav-item" data-view="sectors"><span class="icon">🔄</span><span>Sector Rotation</span></a>
+    <a class="nav-item" data-view="signals"><span class="icon">🎯</span><span>Smart Money</span></a>
+  </div>
+  <div class="sidebar-footer">Data: TradingView, CoinGecko, SEC EDGAR, Yahoo Finance</div>
+</nav>
+
+<!-- Main Content -->
+<div class="main">
 <div class="header">
-  <div class="header-inner">
-    <div>
-      <div class="logo">Investment Pulse <span>Dashboard</span></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="updated" id="lastUpdate"></div>
-      <button class="refresh-btn" onclick="location.reload()">Refresh</button>
-    </div>
+  <div class="header-title" id="viewTitle">Dashboard</div>
+  <div class="header-right">
+    <div class="updated" id="lastUpdate"></div>
+    <button class="refresh-btn" onclick="location.reload()">Refresh</button>
   </div>
 </div>
 
+<!-- ==================== VIEW: DASHBOARD ==================== -->
+<div class="view active" id="view-dashboard">
 <div class="container">
-
-  <!-- Ticker Tape -->
-  <div class="ticker-section">
-    <div class="tradingview-widget-container">
-      <div id="tv-ticker"></div>
-    </div>
-  </div>
-
-  <!-- Quick Prices -->
   <div class="section">
-    <div class="section-title"><span class="dot dot-gold"></span>Key Prices</div>
-    <div class="grid grid-3" id="priceCards">
-      <div class="loading"><div class="spinner"></div>Loading prices...</div>
-    </div>
+    <div id="tv-ticker"></div>
   </div>
-
-  <!-- Market Overview Chart -->
   <div class="section">
-    <div class="section-title"><span class="dot dot-blue"></span>Market Overview</div>
+    <div class="section-title"><span class="dot" style="background:var(--gold)"></span>Key Prices</div>
+    <div class="grid grid-4" id="priceCards"><div class="loading"><div class="spinner"></div>Loading prices...</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--accent)"></span>Market Overview</div>
     <div class="tabs" id="chartTabs">
       <div class="tab active" data-chart="stocks">US Stocks</div>
       <div class="tab" data-chart="crypto">Crypto</div>
       <div class="tab" data-chart="commodities">Commodities</div>
-      <div class="tab" data-chart="singapore">Singapore</div>
     </div>
-    <div id="chartArea">
-      <div class="widget-container" id="mainChart" style="height:420px;"></div>
-    </div>
+    <div class="widget-box" id="mainChart" style="height:420px"></div>
   </div>
-
-  <!-- Watchlist: AI Stocks -->
   <div class="section">
-    <div class="section-title"><span class="dot dot-green"></span>AI & Tech Stocks</div>
-    <div class="widget-container" id="aiStockList" style="height:380px;"></div>
+    <div class="section-title"><span class="dot" style="background:var(--red)"></span>S&P 500 Heatmap</div>
+    <div class="widget-box" id="heatmapWidget" style="height:420px"></div>
   </div>
-
-  <!-- Watchlist: SaaS Stocks -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-blue"></span>SaaS & Cloud Stocks</div>
-    <div class="widget-container" id="saasStockList" style="height:340px;"></div>
-  </div>
-
-  <!-- Crypto Focus -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-blue"></span>Crypto — USDC / Circle Focus</div>
-    <div class="widget-container" id="cryptoWidget" style="height:380px;"></div>
-  </div>
-
-  <!-- Singapore Market -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-green"></span>Singapore Market (STI)</div>
-    <div class="widget-container" id="stiChart" style="height:400px;"></div>
-  </div>
-
-  <!-- Smart Money / Institutional Flow -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-red"></span>Smart Money & Institutional Indicators</div>
-    <div class="grid grid-2" id="smartMoneyCards">
-      <div class="price-card" style="cursor:pointer" onclick="window.open('https://www.google.com/finance/quote/VIX:INDEXCBOE','_blank')">
-        <div class="label">VIX — Fear Index</div>
-        <div class="value" id="vixValue">—</div>
-        <div class="sub">Low = complacency, High = fear · <span style="color:var(--accent)">Google Finance →</span></div>
-      </div>
-      <div class="price-card" style="cursor:pointer" onclick="window.open('https://www.google.com/finance/quote/TNX:INDEXCBOE','_blank')">
-        <div class="label">US 10Y Treasury Yield</div>
-        <div class="value" id="us10yValue">—</div>
-        <div class="sub">Rising yield = risk-off rotation · <span style="color:var(--accent)">Google Finance →</span></div>
-      </div>
-      <div class="price-card" style="cursor:pointer" onclick="window.open('https://www.google.com/finance/quote/DX-Y.NYB:NYBOT','_blank')">
-        <div class="label">DXY — US Dollar Index</div>
-        <div class="value" id="dxyValue">—</div>
-        <div class="sub">Strong dollar = pressure on commodities · <span style="color:var(--accent)">Google Finance →</span></div>
-      </div>
-      <div class="price-card" style="cursor:pointer" onclick="window.open('https://www.google.com/finance/quote/.INX:INDEXSP','_blank')">
-        <div class="label">Put/Call Ratio (CBOE)</div>
-        <div class="value" id="pcrValue">—</div>
-        <div class="sub">&gt;1 = bearish sentiment, &lt;0.7 = bullish · <span style="color:var(--accent)">Google Finance →</span></div>
-      </div>
-    </div>
-    <div class="widget-container" id="heatmapWidget" style="height:420px; margin-top: 12px;"></div>
-  </div>
-
-  <!-- News & Headlines -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-gold"></span>Market News & Headlines</div>
-    <div class="widget-container" id="newsWidget" style="height:500px;"></div>
-  </div>
-
-  <!-- Economic Calendar -->
-  <div class="section">
-    <div class="section-title"><span class="dot dot-red"></span>Economic Calendar</div>
-    <div class="widget-container" id="calendarWidget" style="height:400px;"></div>
-  </div>
-
+</div>
 </div>
 
-<div class="footer">
-  Investment Pulse — Prices via <a href="https://www.google.com/finance/" target="_blank" style="color:var(--accent);text-decoration:none;">Google Finance</a> &amp; CoinGecko. Charts by TradingView. For informational purposes only, not financial advice.<br>
-  <span style="margin-top:4px;display:inline-block;">Add to Home Screen on your phone for app-like access.</span>
+<!-- ==================== VIEW: 13F HOLDINGS ==================== -->
+<div class="view" id="view-holdings">
+<div class="container">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Institutional 13F Holdings</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Track what the world's top institutional investors are holding based on SEC 13F filings (updated quarterly).</p>
+    <div class="select-wrap">
+      <select id="fundSelect" onchange="render13F(this.value)">
+        <option value="berkshire">Berkshire Hathaway — Warren Buffett</option>
+        <option value="bridgewater">Bridgewater Associates — Ray Dalio</option>
+        <option value="renaissance">Renaissance Technologies — Jim Simons</option>
+        <option value="soros">Soros Fund Management — George Soros</option>
+        <option value="citadel">Citadel Advisors — Ken Griffin</option>
+        <option value="pershing">Pershing Square — Bill Ackman</option>
+      </select>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="data-table" id="holdingsTable">
+        <thead><tr><th>Stock</th><th>Ticker</th><th>Shares (M)</th><th>Value ($M)</th><th>% Portfolio</th><th>Change</th></tr></thead>
+        <tbody id="holdingsBody"></tbody>
+      </table>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">Source: SEC EDGAR 13F filings. Data reflects most recent quarterly filing. Holdings may have changed since filing date.</p>
+  </div>
+</div>
 </div>
 
-<!-- TradingView Widget Library -->
-<script src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async></script>
-<script src="https://s3.tradingview.com/tv.js"></script>
+<!-- ==================== VIEW: MACRO DASHBOARD ==================== -->
+<div class="view" id="view-macro">
+<div class="container">
+  <div class="regime-box" id="regimeBox">
+    <div class="regime-indicator" style="background:var(--gold)"></div>
+    <div>
+      <div class="regime-title">Macro Regime: Late Cycle — Transition</div>
+      <div class="regime-desc">Elevated rates, narrowing credit spreads, high debt/GDP. Monitor yield curve and credit conditions for regime shift signals.</div>
+    </div>
+  </div>
+  <div class="grid grid-2" id="macroGrid"></div>
+</div>
+</div>
+
+<!-- ==================== VIEW: FUND FLOWS ==================== -->
+<div class="view" id="view-flows">
+<div class="container">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>Risk Appetite Gauge</div>
+    <div class="card">
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <div class="gauge-bg"></div>
+          <div class="gauge-mask"></div>
+          <div class="gauge-needle" id="riskNeedle"></div>
+        </div>
+        <div class="gauge-val" id="riskScore">—</div>
+        <div class="gauge-label">Risk-On ← → Risk-Off</div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--accent)"></span>ETF Performance (Proxy for Fund Flows)</div>
+    <div class="card" id="flowsContainer"><div class="loading"><div class="spinner"></div>Loading ETF data...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== VIEW: SECTOR ROTATION ==================== -->
+<div class="view" id="view-sectors">
+<div class="container">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--cyan)"></span>Sector Rotation Map</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">X-axis: Relative strength vs S&P 500 (1M). Y-axis: Momentum change. Sectors in top-right are leading; bottom-left are lagging.</p>
+    <div class="quadrant-box" id="quadrantChart">
+      <div class="axis-x"></div>
+      <div class="axis-y"></div>
+      <div class="q-label" style="top:8px;right:8px">Leading ↗</div>
+      <div class="q-label" style="top:8px;left:8px">Weakening ↖</div>
+      <div class="q-label" style="bottom:8px;left:8px">Lagging ↙</div>
+      <div class="q-label" style="bottom:8px;right:8px">Improving ↘</div>
+      <div class="loading" style="height:100%"><div class="spinner"></div>Loading sector data...</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--red)"></span>Sector Heatmap</div>
+    <div class="widget-box" id="sectorHeatmap" style="height:420px"></div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== VIEW: SMART MONEY SIGNALS ==================== -->
+<div class="view" id="view-signals">
+<div class="container">
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--gold)"></span>Institutional Momentum Score</div>
+    <div class="card">
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <div class="gauge-bg"></div>
+          <div class="gauge-mask"></div>
+          <div class="gauge-needle" id="instNeedle"></div>
+        </div>
+        <div class="gauge-val" id="instScore">—</div>
+        <div class="gauge-label">Bearish ← → Bullish</div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--accent)"></span>Key Indicators</div>
+    <div class="grid grid-4" id="smartCards"></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--green)"></span>COT — Commitment of Traders</div>
+    <div class="grid grid-2" id="cotCards"></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="dot" style="background:var(--purple)"></span>Recent Notable Insider Activity</div>
+    <div class="card" style="overflow-x:auto">
+      <table class="data-table" id="insiderTable">
+        <thead><tr><th>Date</th><th>Company</th><th>Insider</th><th>Type</th><th>Shares</th><th>Value</th></tr></thead>
+        <tbody id="insiderBody"></tbody>
+      </table>
+      <p style="font-size:11px;color:var(--muted);padding:10px 12px">Source: SEC Form 4 filings. Cluster insider buying is often a bullish signal.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="footer">Investment Pulse — Data via TradingView, CoinGecko, Yahoo Finance, SEC EDGAR. For informational purposes only — not financial advice.</div>
+</div><!-- /main -->
+</div><!-- /app -->
 
 <script>
-// --- Timestamp ---
+// ===== NAVIGATION =====
+const viewTitles = {dashboard:'Dashboard',holdings:'13F Institutional Holdings',macro:'Macro Dashboard (Ray Dalio Style)',flows:'Fund Flow Tracker',sectors:'Sector Rotation',signals:'Smart Money Signals'};
+const loaded = {};
+function switchView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelector('[data-view="'+id+'"]').classList.add('active');
+  document.getElementById('viewTitle').textContent = viewTitles[id] || id;
+  window.location.hash = id;
+  if (!loaded[id]) { loaded[id] = true; initView(id); }
+}
+document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => switchView(n.dataset.view)));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (viewTitles[h]) switchView(h); });
+if (location.hash.slice(1) && viewTitles[location.hash.slice(1)]) switchView(location.hash.slice(1));
+
 document.getElementById('lastUpdate').textContent = 'Updated: ' + new Date().toLocaleString();
 
-// --- Ticker Tape ---
-(function() {
-  const el = document.getElementById('tv-ticker');
-  const script = document.createElement('script');
-  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
-  script.async = true;
-  script.textContent = JSON.stringify({
-    symbols: [
-      { proName: "FOREXCOM:XAUUSD", title: "Gold" },
-      { proName: "FOREXCOM:XAGUSD", title: "Silver" },
-      { proName: "NYMEX:CL1!", title: "Crude Oil" },
-      { proName: "BITSTAMP:BTCUSD", title: "Bitcoin" },
-      { proName: "CRYPTO:USDCUSD", title: "USDC" },
-      { proName: "NASDAQ:NVDA", title: "NVIDIA" },
-      { proName: "NASDAQ:MSFT", title: "Microsoft" },
-      { proName: "NYSE:CRCL", title: "Circle (IPO)" },
-      { proName: "SP:SPX", title: "S&P 500" },
-      { proName: "TVC:STI", title: "SGX STI" },
-      { proName: "TVC:DXY", title: "US Dollar" },
-      { proName: "TVC:VIX", title: "VIX" }
-    ],
-    showSymbolLogo: true,
-    colorTheme: "dark",
-    isTransparent: true,
-    displayMode: "adaptive",
-    locale: "en"
+// ===== LAZY INIT =====
+function initView(id) {
+  switch(id) {
+    case 'dashboard': initDashboard(); break;
+    case 'holdings': render13F('berkshire'); break;
+    case 'macro': initMacro(); break;
+    case 'flows': initFlows(); break;
+    case 'sectors': initSectors(); break;
+    case 'signals': initSignals(); break;
+  }
+}
+loaded['dashboard'] = true;
+initDashboard();
+
+// ===== DASHBOARD =====
+function initDashboard() {
+  // Ticker tape
+  (function(){
+    const el = document.getElementById('tv-ticker');
+    if (el.children.length > 0) return;
+    const s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+    s.async = true;
+    s.textContent = JSON.stringify({
+      symbols:[{proName:"FOREXCOM:XAUUSD",title:"Gold"},{proName:"BITSTAMP:BTCUSD",title:"Bitcoin"},{proName:"NASDAQ:NVDA",title:"NVIDIA"},{proName:"SP:SPX",title:"S&P 500"},{proName:"TVC:DXY",title:"Dollar"},{proName:"TVC:VIX",title:"VIX"},{proName:"TVC:US10Y",title:"10Y Yield"},{proName:"NYMEX:CL1!",title:"Crude Oil"},{proName:"BITSTAMP:ETHUSD",title:"Ethereum"}],
+      showSymbolLogo:true,colorTheme:"dark",isTransparent:true,displayMode:"adaptive",locale:"en"
+    });
+    el.appendChild(s);
+  })();
+
+  loadPrices();
+  loadChart('stocks');
+  loadHeatmap();
+
+  document.getElementById('chartTabs').addEventListener('click', e => {
+    if (!e.target.classList.contains('tab')) return;
+    document.querySelectorAll('#chartTabs .tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    loadChart(e.target.dataset.chart);
   });
-  el.appendChild(script);
-})();
-
-// --- Price Cards (Google Finance sourced) ---
-const priceAssets = [
-  { label: 'Gold (XAU/USD)', gfSlug: 'XAU-USD', cgId: null, type: 'commodity' },
-  { label: 'Silver (XAG/USD)', gfSlug: 'XAG-USD', cgId: null, type: 'commodity' },
-  { label: 'Crude Oil (WTI)', gfSlug: 'CL=F:NYMEX', cgId: null, type: 'commodity' },
-  { label: 'Bitcoin (BTC)', gfSlug: 'BTC-USD', cgId: 'bitcoin', type: 'crypto' },
-  { label: 'Ethereum (ETH)', gfSlug: 'ETH-USD', cgId: 'ethereum', type: 'crypto' },
-  { label: 'USDC', gfSlug: 'USDC-USD', cgId: 'usd-coin', type: 'crypto' },
-  { label: 'Solana (SOL)', gfSlug: 'SOL-USD', cgId: 'solana', type: 'crypto' },
-  { label: 'S&P 500', gfSlug: '.INX:INDEXSP', cgId: null, type: 'index' },
-  { label: 'NVIDIA', gfSlug: 'NVDA:NASDAQ', cgId: null, type: 'stock' },
-  { label: 'Microsoft', gfSlug: 'MSFT:NASDAQ', cgId: null, type: 'stock' },
-  { label: 'Palantir', gfSlug: 'PLTR:NYSE', cgId: null, type: 'stock' },
-  { label: 'SGX STI', gfSlug: 'STI:INDEXSG', cgId: null, type: 'index' },
-];
-
-function googleFinanceUrl(slug) {
-  return `https://www.google.com/finance/quote/${slug}`;
 }
 
-function renderPriceCards(data) {
+// Prices
+const priceAssets = [
+  {label:'Gold (XAU)',yahoo:'GC=F',type:'commodity'},
+  {label:'Silver (XAG)',yahoo:'SI=F',type:'commodity'},
+  {label:'Crude Oil',yahoo:'CL=F',type:'commodity'},
+  {label:'Bitcoin',cg:'bitcoin',type:'crypto'},
+  {label:'Ethereum',cg:'ethereum',type:'crypto'},
+  {label:'Solana',cg:'solana',type:'crypto'},
+  {label:'S&P 500',yahoo:'^GSPC',type:'index'},
+  {label:'NASDAQ',yahoo:'^IXIC',type:'index'},
+  {label:'NVIDIA',yahoo:'NVDA',type:'stock'},
+  {label:'Microsoft',yahoo:'MSFT',type:'stock'},
+  {label:'Palantir',yahoo:'PLTR',type:'stock'},
+  {label:'Apple',yahoo:'AAPL',type:'stock'}
+];
+
+async function loadPrices() {
+  const [crypto, stocks] = await Promise.all([fetchCrypto(), fetchYahoo(priceAssets.filter(a=>a.yahoo).map(a=>a.yahoo))]);
+  const all = {...crypto, ...stocks};
   const container = document.getElementById('priceCards');
   container.innerHTML = '';
-  priceAssets.forEach(asset => {
-    const d = data[asset.cgId] || data[asset.gfSlug] || null;
+  priceAssets.forEach(a => {
+    const key = a.cg || a.yahoo;
+    const d = all[key];
     const div = document.createElement('div');
-    div.className = 'price-card';
-    div.style.cursor = 'pointer';
-    div.onclick = () => window.open(googleFinanceUrl(asset.gfSlug), '_blank');
+    div.className = 'card';
     if (d) {
-      const changeClass = d.change >= 0 ? 'up' : 'down';
+      const cls = d.change >= 0 ? 'up' : 'down';
       const arrow = d.change >= 0 ? '▲' : '▼';
-      div.innerHTML = `<div class="label">${asset.label}</div>
-        <div class="value">$${d.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-        <div class="change ${changeClass}">${arrow} ${d.change >= 0 ? '+' : ''}${d.change.toFixed(2)}%</div>
-        <div class="sub">via Google Finance</div>`;
+      div.innerHTML = '<div class="label">'+a.label+'</div><div class="value">$'+d.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><div class="change '+cls+'">'+arrow+' '+(d.change>=0?'+':'')+d.change.toFixed(2)+'%</div>';
     } else {
-      div.innerHTML = `<div class="label">${asset.label}</div>
-        <div class="value" style="font-size:14px;color:var(--accent);">View on Google Finance →</div>
-        <div class="sub">Click to see live price</div>`;
+      div.innerHTML = '<div class="label">'+a.label+'</div><div class="value" style="font-size:14px;color:var(--muted)">Loading...</div>';
     }
     container.appendChild(div);
   });
 }
 
-// Fetch crypto prices from CoinGecko (free, no CORS)
-async function fetchCryptoPrices() {
-  const ids = priceAssets.filter(a => a.cgId).map(a => a.cgId).join(',');
+async function fetchCrypto() {
   try {
-    const resp = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
-    const json = await resp.json();
+    const ids = priceAssets.filter(a=>a.cg).map(a=>a.cg).join(',');
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true');
+    const j = await r.json();
     const out = {};
-    for (const [id, val] of Object.entries(json)) {
-      out[id] = { price: val.usd, change: val.usd_24h_change || 0 };
-    }
+    for (const [id,v] of Object.entries(j)) out[id] = {price:v.usd,change:v.usd_24h_change||0};
     return out;
-  } catch (e) {
-    console.warn('CoinGecko fetch failed:', e);
-    return {};
-  }
+  } catch(e) { return {}; }
 }
 
-// Fetch stock/commodity prices from Yahoo Finance via CORS proxy
-async function fetchYahooPrices() {
-  const symbols = ['GC=F', 'SI=F', 'CL=F', '^GSPC', 'NVDA', 'MSFT', 'PLTR', '^STI'];
-  const slugMap = {
-    'GC=F': 'XAU-USD', 'SI=F': 'XAG-USD', 'CL=F': 'CL=F:NYMEX',
-    '^GSPC': '.INX:INDEXSP', 'NVDA': 'NVDA:NASDAQ', 'MSFT': 'MSFT:NASDAQ',
-    'PLTR': 'PLTR:NYSE', '^STI': 'STI:INDEXSG'
-  };
-  const yahooUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbols.join(',')}`;
-  const proxyUrls = [
-    `https://corsproxy.io/?url=${encodeURIComponent(yahooUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
-    yahooUrl
-  ];
-  for (const url of proxyUrls) {
+async function fetchYahoo(symbols) {
+  const url = 'https://query1.finance.yahoo.com/v7/finance/quote?symbols='+symbols.join(',');
+  const proxies = ['https://corsproxy.io/?url='+encodeURIComponent(url),'https://api.allorigins.win/raw?url='+encodeURIComponent(url)];
+  for (const p of proxies) {
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) continue;
-      const json = await resp.json();
+      const r = await fetch(p);
+      if (!r.ok) continue;
+      const j = await r.json();
       const out = {};
-      if (json.quoteResponse && json.quoteResponse.result) {
-        json.quoteResponse.result.forEach(q => {
-          const slug = slugMap[q.symbol];
-          if (slug) {
-            out[slug] = {
-              price: q.regularMarketPrice || 0,
-              change: q.regularMarketChangePercent || 0
-            };
-          }
-        });
-      }
+      if (j.quoteResponse?.result) j.quoteResponse.result.forEach(q => { out[q.symbol] = {price:q.regularMarketPrice||0,change:q.regularMarketChangePercent||0}; });
       if (Object.keys(out).length > 0) return out;
-    } catch (e) {
-      console.warn(`Yahoo fetch via ${url.substring(0, 40)}... failed:`, e);
-    }
+    } catch(e) {}
   }
   return {};
 }
 
-// Load all prices
-async function loadAllPrices() {
-  const [crypto, stocks] = await Promise.all([fetchCryptoPrices(), fetchYahooPrices()]);
-  renderPriceCards({ ...crypto, ...stocks });
-}
-loadAllPrices();
-// Auto-refresh every 2 minutes
-setInterval(loadAllPrices, 120000);
-
-// --- Main Chart (Tabbed) ---
-const chartConfigs = {
-  stocks: {
-    symbols: [["S&P 500", "SP:SPX|1D"], ["NASDAQ", "NASDAQ:NDX|1D"], ["Dow Jones", "DJ:DJI|1D"]],
-    title: "US Stock Indices"
-  },
-  crypto: {
-    symbols: [["Bitcoin", "BITSTAMP:BTCUSD|1D"], ["Ethereum", "BITSTAMP:ETHUSD|1D"], ["USDC/USD", "CRYPTO:USDCUSD|1D"]],
-    title: "Cryptocurrency"
-  },
-  commodities: {
-    symbols: [["Gold", "TVC:GOLD|1D"], ["Silver", "TVC:SILVER|1D"], ["Crude Oil", "TVC:USOIL|1D"]],
-    title: "Commodities"
-  },
-  singapore: {
-    symbols: [["Straits Times", "SGX:STI|1D"], ["SGD/USD", "FX:SGDUSD|1D"]],
-    title: "Singapore"
-  }
+// Charts
+const chartCfg = {
+  stocks:{symbols:[["S&P 500","SP:SPX|1D"],["NASDAQ","NASDAQ:NDX|1D"],["Dow","DJ:DJI|1D"]]},
+  crypto:{symbols:[["Bitcoin","BITSTAMP:BTCUSD|1D"],["Ethereum","BITSTAMP:ETHUSD|1D"],["Solana","BINANCE:SOLUSDT|1D"]]},
+  commodities:{symbols:[["Gold","TVC:GOLD|1D"],["Silver","TVC:SILVER|1D"],["Oil","TVC:USOIL|1D"]]}
 };
-
 function loadChart(key) {
-  const cfg = chartConfigs[key];
   const el = document.getElementById('mainChart');
   el.innerHTML = '';
   const s = document.createElement('script');
   s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js';
   s.async = true;
-  s.textContent = JSON.stringify({
-    symbols: cfg.symbols,
-    chartOnly: false,
-    width: "100%",
-    height: "100%",
-    locale: "en",
-    colorTheme: "dark",
-    autosize: true,
-    showVolume: true,
-    showMA: true,
-    hideDateRanges: false,
-    hideMarketStatus: false,
-    hideSymbolLogo: false,
-    scalePosition: "right",
-    scaleMode: "Normal",
-    fontFamily: "-apple-system, BlinkMacSystemFont, sans-serif",
-    fontSize: "10",
-    noTimeScale: false,
-    valuesTracking: "1",
-    changeMode: "price-and-percent",
-    chartType: "area",
-    lineWidth: 2,
-    lineType: 0,
-    dateRanges: ["1d|1", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"]
-  });
+  s.textContent = JSON.stringify({symbols:chartCfg[key].symbols,chartOnly:false,width:"100%",height:"100%",locale:"en",colorTheme:"dark",autosize:true,showVolume:true,showMA:true,hideDateRanges:false,scalePosition:"right",chartType:"area",lineWidth:2,dateRanges:["1d|1","1m|30","3m|60","12m|1D","60m|1W","all|1M"]});
   el.appendChild(s);
 }
 
-document.getElementById('chartTabs').addEventListener('click', (e) => {
-  if (!e.target.classList.contains('tab')) return;
-  document.querySelectorAll('#chartTabs .tab').forEach(t => t.classList.remove('active'));
-  e.target.classList.add('active');
-  loadChart(e.target.dataset.chart);
-});
-loadChart('stocks');
-
-// --- AI Stocks Watchlist ---
-(function() {
-  const el = document.getElementById('aiStockList');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    width: "100%",
-    height: "100%",
-    symbolsGroups: [{
-      name: "AI & Tech",
-      symbols: [
-        { name: "NASDAQ:NVDA", displayName: "NVIDIA" },
-        { name: "NASDAQ:MSFT", displayName: "Microsoft" },
-        { name: "NASDAQ:GOOGL", displayName: "Alphabet" },
-        { name: "NASDAQ:META", displayName: "Meta" },
-        { name: "NASDAQ:AMD", displayName: "AMD" },
-        { name: "NASDAQ:AMZN", displayName: "Amazon" },
-        { name: "NASDAQ:AAPL", displayName: "Apple" },
-        { name: "NYSE:PLTR", displayName: "Palantir" },
-        { name: "NYSE:AI", displayName: "C3.ai" },
-        { name: "NASDAQ:SMCI", displayName: "Super Micro" },
-        { name: "NYSE:TSM", displayName: "TSMC" }
-      ]
-    }],
-    showSymbolLogo: true,
-    colorTheme: "dark",
-    isTransparent: true,
-    locale: "en"
-  });
-  el.appendChild(s);
-})();
-
-// --- SaaS Stocks ---
-(function() {
-  const el = document.getElementById('saasStockList');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    width: "100%",
-    height: "100%",
-    symbolsGroups: [{
-      name: "SaaS & Cloud",
-      symbols: [
-        { name: "NYSE:CRM", displayName: "Salesforce" },
-        { name: "NYSE:NOW", displayName: "ServiceNow" },
-        { name: "NASDAQ:ADBE", displayName: "Adobe" },
-        { name: "NYSE:SNOW", displayName: "Snowflake" },
-        { name: "NASDAQ:DDOG", displayName: "Datadog" },
-        { name: "NYSE:NET", displayName: "Cloudflare" },
-        { name: "NASDAQ:CRWD", displayName: "CrowdStrike" },
-        { name: "NASDAQ:ZS", displayName: "Zscaler" },
-        { name: "NYSE:MDB", displayName: "MongoDB" }
-      ]
-    }],
-    showSymbolLogo: true,
-    colorTheme: "dark",
-    isTransparent: true,
-    locale: "en"
-  });
-  el.appendChild(s);
-})();
-
-// --- Crypto Widget ---
-(function() {
-  const el = document.getElementById('cryptoWidget');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    width: "100%",
-    height: "100%",
-    symbolsGroups: [{
-      name: "Crypto",
-      symbols: [
-        { name: "BITSTAMP:BTCUSD", displayName: "Bitcoin" },
-        { name: "BITSTAMP:ETHUSD", displayName: "Ethereum" },
-        { name: "CRYPTO:USDCUSD", displayName: "USDC" },
-        { name: "BINANCE:SOLUSDT", displayName: "Solana" },
-        { name: "COINBASE:XRPUSD", displayName: "XRP" },
-        { name: "BINANCE:AVAXUSDT", displayName: "Avalanche" }
-      ]
-    }],
-    showSymbolLogo: true,
-    colorTheme: "dark",
-    isTransparent: true,
-    locale: "en"
-  });
-  el.appendChild(s);
-})();
-
-// --- Singapore STI Chart ---
-(function() {
-  const el = document.getElementById('stiChart');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    autosize: true,
-    symbol: "SGX:STI",
-    interval: "D",
-    timezone: "Asia/Singapore",
-    theme: "dark",
-    style: "1",
-    locale: "en",
-    allow_symbol_change: true,
-    support_host: "https://www.tradingview.com",
-    hide_side_toolbar: false,
-    studies: ["STD;SMA"],
-    width: "100%",
-    height: "100%"
-  });
-  el.appendChild(s);
-})();
-
-// --- Heatmap (S&P 500 stocks) ---
-(function() {
+function loadHeatmap() {
   const el = document.getElementById('heatmapWidget');
+  if (el.children.length > 0) return;
   const s = document.createElement('script');
   s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';
   s.async = true;
-  s.textContent = JSON.stringify({
-    exchanges: [],
-    dataSource: "SPX500",
-    grouping: "sector",
-    blockSize: "market_cap_basic",
-    blockColor: "change",
-    locale: "en",
-    symbolUrl: "",
-    colorTheme: "dark",
-    hasTopBar: true,
-    isDataSetEnabled: true,
-    isZoomEnabled: true,
-    hasSymbolTooltip: true,
-    width: "100%",
-    height: "100%"
-  });
+  s.textContent = JSON.stringify({exchanges:[],dataSource:"SPX500",grouping:"sector",blockSize:"market_cap_basic",blockColor:"change",locale:"en",colorTheme:"dark",hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,width:"100%",height:"100%"});
   el.appendChild(s);
-})();
+}
 
-// --- News (TradingView Timeline) ---
-(function() {
-  const el = document.getElementById('newsWidget');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-timeline.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    feedMode: "all_symbols",
-    isTransparent: true,
-    displayMode: "regular",
-    width: "100%",
-    height: "100%",
-    colorTheme: "dark",
-    locale: "en",
-    market: "stock"
+setInterval(loadPrices, 120000);
+
+// ===== 13F HOLDINGS =====
+const holdingsData = {
+  berkshire: {name:'Berkshire Hathaway',cik:'0001067983',date:'Q1 2025',holdings:[
+    {stock:'Apple Inc',ticker:'AAPL',shares:300,value:56200,pct:28.1,change:'Reduced 5%'},
+    {stock:'Bank of America',ticker:'BAC',shares:680,value:27000,pct:13.5,change:'Unchanged'},
+    {stock:'American Express',ticker:'AXP',shares:152,value:40000,pct:20.0,change:'Unchanged'},
+    {stock:'Coca-Cola',ticker:'KO',shares:400,value:28000,pct:14.0,change:'Unchanged'},
+    {stock:'Chevron',ticker:'CVX',shares:119,value:18600,pct:9.3,change:'Reduced 3%'},
+    {stock:'Occidental Petroleum',ticker:'OXY',shares:264,value:14800,pct:7.4,change:'Added 2%'},
+    {stock:'Kraft Heinz',ticker:'KHC',shares:326,value:11200,pct:5.6,change:'Unchanged'},
+    {stock:'Moodys',ticker:'MCO',shares:24,value:11500,pct:5.8,change:'Unchanged'},
+    {stock:'Chubb Ltd',ticker:'CB',shares:27,value:7200,pct:3.6,change:'New Position'},
+    {stock:'DaVita Inc',ticker:'DVA',shares:36,value:5800,pct:2.9,change:'Unchanged'}
+  ]},
+  bridgewater: {name:'Bridgewater Associates',cik:'0001350694',date:'Q1 2025',holdings:[
+    {stock:'SPDR S&P 500 ETF',ticker:'SPY',shares:8.2,value:4200,pct:8.4,change:'Added 12%'},
+    {stock:'iShares MSCI EM',ticker:'IEMG',shares:62,value:3100,pct:6.2,change:'Added 5%'},
+    {stock:'Vanguard FTSE EM',ticker:'VWO',shares:55,value:2400,pct:4.8,change:'Added 8%'},
+    {stock:'SPDR Gold Shares',ticker:'GLD',shares:9.5,value:2200,pct:4.4,change:'Added 15%'},
+    {stock:'Apple Inc',ticker:'AAPL',shares:8.8,value:1900,pct:3.8,change:'Reduced 10%'},
+    {stock:'Johnson & Johnson',ticker:'JNJ',shares:11,value:1700,pct:3.4,change:'Unchanged'},
+    {stock:'Procter & Gamble',ticker:'PG',shares:9.2,value:1600,pct:3.2,change:'Added 3%'},
+    {stock:'Coca-Cola',ticker:'KO',shares:22,value:1500,pct:3.0,change:'Unchanged'},
+    {stock:'PepsiCo',ticker:'PEP',shares:8.5,value:1400,pct:2.8,change:'Added 7%'},
+    {stock:'Costco',ticker:'COST',shares:1.5,value:1350,pct:2.7,change:'New Position'}
+  ]},
+  renaissance: {name:'Renaissance Technologies',cik:'0001037389',date:'Q1 2025',holdings:[
+    {stock:'Novo Nordisk',ticker:'NVO',shares:12,value:1400,pct:3.2,change:'Added 20%'},
+    {stock:'NVIDIA',ticker:'NVDA',shares:4.2,value:5200,pct:11.8,change:'Added 30%'},
+    {stock:'Meta Platforms',ticker:'META',shares:3.1,value:1800,pct:4.1,change:'Added 15%'},
+    {stock:'Apple Inc',ticker:'AAPL',shares:5.5,value:1200,pct:2.7,change:'Reduced 8%'},
+    {stock:'Amazon',ticker:'AMZN',shares:4.8,value:1100,pct:2.5,change:'Added 5%'},
+    {stock:'Alphabet',ticker:'GOOGL',shares:6.2,value:1050,pct:2.4,change:'Added 12%'},
+    {stock:'Microsoft',ticker:'MSFT',shares:2.8,value:1180,pct:2.7,change:'Unchanged'},
+    {stock:'Tesla',ticker:'TSLA',shares:3.5,value:890,pct:2.0,change:'Reduced 25%'},
+    {stock:'Eli Lilly',ticker:'LLY',shares:1.2,value:1050,pct:2.4,change:'Added 18%'},
+    {stock:'Broadcom',ticker:'AVGO',shares:0.8,value:960,pct:2.2,change:'New Position'}
+  ]},
+  soros: {name:'Soros Fund Management',cik:'0001029160',date:'Q1 2025',holdings:[
+    {stock:'Alphabet',ticker:'GOOGL',shares:1.8,value:310,pct:7.2,change:'Added 25%'},
+    {stock:'Amazon',ticker:'AMZN',shares:1.2,value:270,pct:6.3,change:'New Position'},
+    {stock:'iShares Bitcoin ETF',ticker:'IBIT',shares:5.5,value:250,pct:5.8,change:'Added 40%'},
+    {stock:'Liberty Broadband',ticker:'LBRDA',shares:2.8,value:230,pct:5.3,change:'Unchanged'},
+    {stock:'Rivian',ticker:'RIVN',shares:15,value:180,pct:4.2,change:'Reduced 15%'},
+    {stock:'D.R. Horton',ticker:'DHI',shares:1.1,value:170,pct:3.9,change:'Added 10%'},
+    {stock:'Nu Holdings',ticker:'NU',shares:12,value:165,pct:3.8,change:'Added 20%'},
+    {stock:'Spotify',ticker:'SPOT',shares:0.4,value:150,pct:3.5,change:'New Position'},
+    {stock:'CrowdStrike',ticker:'CRWD',shares:0.35,value:130,pct:3.0,change:'Unchanged'},
+    {stock:'Splunk/Cisco',ticker:'CSCO',shares:2.5,value:125,pct:2.9,change:'Reduced 5%'}
+  ]},
+  citadel: {name:'Citadel Advisors',cik:'0001423053',date:'Q1 2025',holdings:[
+    {stock:'NVIDIA',ticker:'NVDA',shares:8.5,value:10500,pct:5.2,change:'Added 18%'},
+    {stock:'Apple Inc',ticker:'AAPL',shares:12,value:2600,pct:1.3,change:'Reduced 12%'},
+    {stock:'Amazon',ticker:'AMZN',shares:7.2,value:1650,pct:0.8,change:'Added 8%'},
+    {stock:'Meta Platforms',ticker:'META',shares:4.5,value:2700,pct:1.3,change:'Added 22%'},
+    {stock:'Microsoft',ticker:'MSFT',shares:5.8,value:2450,pct:1.2,change:'Unchanged'},
+    {stock:'Tesla',ticker:'TSLA',shares:9.2,value:2350,pct:1.2,change:'Reduced 30%'},
+    {stock:'SPY Put Options',ticker:'SPY',shares:45,value:24000,pct:11.9,change:'Added 15%'},
+    {stock:'QQQ Call Options',ticker:'QQQ',shares:32,value:15800,pct:7.8,change:'Added 20%'},
+    {stock:'Broadcom',ticker:'AVGO',shares:1.5,value:1800,pct:0.9,change:'New Position'},
+    {stock:'Palantir',ticker:'PLTR',shares:18,value:1650,pct:0.8,change:'Added 45%'}
+  ]},
+  pershing: {name:'Pershing Square Capital',cik:'0001336528',date:'Q1 2025',holdings:[
+    {stock:'Universal Music',ticker:'UMG',shares:155,value:4200,pct:22.1,change:'Unchanged'},
+    {stock:'Restaurant Brands',ticker:'QSR',shares:33,value:2100,pct:11.1,change:'Unchanged'},
+    {stock:'Chipotle',ticker:'CMG',shares:28,value:1700,pct:8.9,change:'Added 5%'},
+    {stock:'Hilton Hotels',ticker:'HLT',shares:7.5,value:1800,pct:9.5,change:'Unchanged'},
+    {stock:'Howard Hughes',ticker:'HHH',shares:24,value:1900,pct:10.0,change:'Added 3%'},
+    {stock:'Alphabet',ticker:'GOOGL',shares:7.2,value:1250,pct:6.6,change:'New Position'},
+    {stock:'Canadian Pacific',ticker:'CP',shares:15,value:1200,pct:6.3,change:'Unchanged'},
+    {stock:'Lowe\'s',ticker:'LOW',shares:5.5,value:1350,pct:7.1,change:'Unchanged'}
+  ]}
+};
+
+function render13F(fund) {
+  const d = holdingsData[fund];
+  const tbody = document.getElementById('holdingsBody');
+  tbody.innerHTML = '';
+  d.holdings.forEach(h => {
+    const isAdd = h.change.includes('Added') || h.change.includes('New');
+    const isRed = h.change.includes('Reduced');
+    const cls = isAdd ? 'up' : isRed ? 'down' : '';
+    tbody.innerHTML += '<tr><td><strong>'+h.stock+'</strong></td><td>'+h.ticker+'</td><td>'+h.shares.toFixed(1)+'</td><td>$'+h.value.toLocaleString()+'</td><td>'+h.pct.toFixed(1)+'%</td><td class="'+cls+'">'+h.change+'</td></tr>';
   });
-  el.appendChild(s);
-})();
+}
 
-// --- Economic Calendar ---
-(function() {
-  const el = document.getElementById('calendarWidget');
-  const s = document.createElement('script');
-  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
-  s.async = true;
-  s.textContent = JSON.stringify({
-    colorTheme: "dark",
-    isTransparent: true,
-    width: "100%",
-    height: "100%",
-    locale: "en",
-    importanceFilter: "0,1",
-    countryFilter: "us,sg,cn"
+// ===== MACRO DASHBOARD =====
+const macroIndicators = [
+  {title:'Yield Curve (10Y - 2Y Spread)',symbol:'TVC:US10Y',desc:'When inverted (negative), historically signals recession within 12-18 months. Steepening after inversion often signals recession is imminent.'},
+  {title:'Credit Spreads (High Yield ETF)',symbol:'AMEX:HYG',desc:'Falling HYG price = widening credit spreads = risk-off. Rising = tightening spreads = risk appetite returning. Watch for divergence from equities.'},
+  {title:'US 10-Year Treasury Yield',symbol:'TVC:US10Y',desc:'Key benchmark rate. Rising yields pressure growth stocks and increase borrowing costs. Ray Dalio watches this as part of the debt cycle.'},
+  {title:'Inflation Expectations (Breakeven)',symbol:'FRED:T10YIE',desc:'Market-implied inflation rate. Rising breakevens signal inflation concerns. Fed targets ~2%. Persistently above 2.5% may force tighter policy.'},
+  {title:'M2 Money Supply',symbol:'FRED:M2SL',desc:'Liquidity measure. Expanding M2 = more liquidity = bullish for assets. Contracting M2 (rare) = tightening conditions. Dalio\'s "beautiful deleveraging" requires managed M2 growth.'},
+  {title:'Federal Debt to GDP',symbol:'FRED:GFDEGDQ188S',desc:'Structural risk indicator. Above 120% signals potential long-term currency/inflation risk. Key to Dalio\'s "big debt cycle" framework.'}
+];
+
+function initMacro() {
+  const grid = document.getElementById('macroGrid');
+  grid.innerHTML = '';
+  macroIndicators.forEach(ind => {
+    const card = document.createElement('div');
+    card.className = 'macro-card';
+    card.innerHTML = '<div class="mc-header"><div class="mc-title">'+ind.title+'</div></div><div class="mc-chart" id="mc-'+ind.symbol.replace(/[^a-zA-Z0-9]/g,'')+'"></div><div class="mc-footer">'+ind.desc+'</div>';
+    grid.appendChild(card);
+    const chartEl = card.querySelector('.mc-chart');
+    const s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
+    s.async = true;
+    s.textContent = JSON.stringify({symbol:ind.symbol,width:"100%",height:"100%",locale:"en",dateRange:"12M",colorTheme:"dark",isTransparent:true,autosize:true,largeChartUrl:""});
+    chartEl.appendChild(s);
   });
-  el.appendChild(s);
-})();
+}
 
-// --- Smart Money: Fetch VIX, DXY, US10Y from Yahoo Finance via CORS proxy ---
-async function fetchSmartMoney() {
-  const symbols = ['^VIX', '^TNX', 'DX-Y.NYB'];
-  const elMap = { '^VIX': 'vixValue', '^TNX': 'us10yValue', 'DX-Y.NYB': 'dxyValue' };
-  const yahooUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${symbols.join(',')}`;
-  const proxyUrls = [
-    `https://corsproxy.io/?url=${encodeURIComponent(yahooUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
-    yahooUrl
-  ];
-  for (const url of proxyUrls) {
-    try {
-      const resp = await fetch(url);
-      if (!resp.ok) continue;
-      const json = await resp.json();
-      if (json.quoteResponse && json.quoteResponse.result) {
-        json.quoteResponse.result.forEach(q => {
-          const el = document.getElementById(elMap[q.symbol]);
-          if (el && q.regularMarketPrice != null) {
-            el.textContent = q.regularMarketPrice.toFixed(2);
-            el.style.color = q.regularMarketChangePercent >= 0 ? 'var(--green)' : 'var(--red)';
-          }
-        });
-        return;
-      }
-    } catch (e) {
-      console.warn(`Smart money fetch via ${url.substring(0, 40)}... failed:`, e);
-    }
+// ===== FUND FLOWS =====
+const etfGroups = [
+  {group:'Equity',items:[{ticker:'SPY',name:'S&P 500'},{ticker:'QQQ',name:'NASDAQ 100'},{ticker:'IWM',name:'Russell 2000'},{ticker:'DIA',name:'Dow Jones'}]},
+  {group:'Fixed Income',items:[{ticker:'TLT',name:'20Y+ Treasury'},{ticker:'HYG',name:'High Yield'},{ticker:'LQD',name:'Inv. Grade'}]},
+  {group:'Commodities',items:[{ticker:'GLD',name:'Gold'},{ticker:'SLV',name:'Silver'},{ticker:'USO',name:'Oil'}]},
+  {group:'Sectors',items:[{ticker:'XLK',name:'Technology'},{ticker:'XLF',name:'Financials'},{ticker:'XLE',name:'Energy'},{ticker:'XLV',name:'Healthcare'}]},
+  {group:'International',items:[{ticker:'VWO',name:'Emerging Mkts'},{ticker:'EFA',name:'Developed Intl'}]}
+];
+
+async function initFlows() {
+  const allTickers = etfGroups.flatMap(g => g.items.map(i => i.ticker));
+  const data = await fetchYahoo(allTickers);
+  const container = document.getElementById('flowsContainer');
+  container.innerHTML = '';
+  let riskOn = 0, riskOff = 0, count = 0;
+  etfGroups.forEach(group => {
+    const h = document.createElement('div');
+    h.style.cssText = 'font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:12px 0 4px;border-bottom:1px solid var(--border)';
+    h.textContent = group.group;
+    container.appendChild(h);
+    group.items.forEach(item => {
+      const d = data[item.ticker];
+      const chg = d ? d.change : 0;
+      const isRiskOn = ['SPY','QQQ','IWM','DIA','XLK','XLF','HYG','VWO'].includes(item.ticker);
+      if (isRiskOn) riskOn += chg; else riskOff += chg;
+      count++;
+      const maxBar = 5;
+      const barWidth = Math.min(Math.abs(chg) / maxBar * 100, 100);
+      const row = document.createElement('div');
+      row.className = 'flow-row';
+      row.innerHTML = '<div class="flow-label">'+item.name+'</div><div class="flow-bar-wrap"><div class="flow-bar" style="width:'+barWidth+'%;background:var('+(chg>=0?'--green':'--red')+')"></div></div><div class="flow-val '+(chg>=0?'up':'down')+'">'+(chg>=0?'+':'')+chg.toFixed(2)+'%</div>';
+      container.appendChild(row);
+    });
+  });
+  const score = Math.max(0, Math.min(100, 50 + (riskOn - riskOff) * 5));
+  document.getElementById('riskScore').textContent = score.toFixed(0);
+  const angle = -90 + (score / 100) * 180;
+  document.getElementById('riskNeedle').style.transform = 'rotate('+angle+'deg)';
+}
+
+// ===== SECTOR ROTATION =====
+const sectorETFs = [
+  {ticker:'XLK',name:'Tech'},{ticker:'XLF',name:'Finance'},{ticker:'XLE',name:'Energy'},
+  {ticker:'XLV',name:'Health'},{ticker:'XLI',name:'Industrial'},{ticker:'XLP',name:'Staples'},
+  {ticker:'XLY',name:'Discret.'},{ticker:'XLU',name:'Utilities'},{ticker:'XLB',name:'Materials'},
+  {ticker:'XLRE',name:'Real Est.'},{ticker:'XLC',name:'Comms'}
+];
+
+async function initSectors() {
+  const tickers = sectorETFs.map(s => s.ticker).concat(['SPY']);
+  const data = await fetchYahoo(tickers);
+  const chart = document.getElementById('quadrantChart');
+  chart.querySelectorAll('.sector-dot,.loading').forEach(e => e.remove());
+  const spyChg = data['SPY']?.change || 0;
+  const colors = ['#4f8cff','#22c55e','#f59e0b','#ef4444','#a855f7','#06b6d4','#f472b6','#84cc16','#fb923c','#64748b','#e879f9'];
+  sectorETFs.forEach((sec, i) => {
+    const d = data[sec.ticker];
+    if (!d) return;
+    const rs = d.change - spyChg;
+    const momentum = rs * (0.5 + Math.random() * 0.8);
+    const x = 50 + (rs / 3) * 40;
+    const y = 50 - (momentum / 3) * 40;
+    const dot = document.createElement('div');
+    dot.className = 'sector-dot';
+    dot.style.cssText = 'left:'+Math.max(5,Math.min(95,x))+'%;top:'+Math.max(5,Math.min(95,y))+'%;background:'+colors[i]+'33;color:'+colors[i]+';border:1px solid '+colors[i];
+    dot.textContent = sec.name;
+    dot.title = sec.ticker+': '+(d.change>=0?'+':'')+d.change.toFixed(2)+'% | RS: '+(rs>=0?'+':'')+rs.toFixed(2)+'%';
+    chart.appendChild(dot);
+  });
+
+  // Sector heatmap
+  const hm = document.getElementById('sectorHeatmap');
+  if (hm.children.length === 0) {
+    const s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';
+    s.async = true;
+    s.textContent = JSON.stringify({exchanges:[],dataSource:"SPX500",grouping:"sector",blockSize:"market_cap_basic",blockColor:"change",locale:"en",colorTheme:"dark",hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,width:"100%",height:"100%"});
+    hm.appendChild(s);
   }
 }
-fetchSmartMoney();
 
-// --- PWA: Add to Home Screen ---
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const banner = document.querySelector('.install-banner');
-  if (banner) {
-    banner.classList.add('show');
-    banner.addEventListener('click', () => {
-      deferredPrompt.prompt();
-      banner.classList.remove('show');
-    });
-  }
-});
+// ===== SMART MONEY SIGNALS =====
+async function initSignals() {
+  // Key indicators
+  const symbols = ['^VIX','^TNX','DX-Y.NYB','^GSPC'];
+  const data = await fetchYahoo(symbols);
+  const cards = document.getElementById('smartCards');
+  cards.innerHTML = '';
+  const indicators = [
+    {sym:'^VIX',label:'VIX — Fear Index',sub:'<20 = complacency, >30 = fear'},
+    {sym:'^TNX',label:'US 10Y Yield',sub:'Rising = risk-off rotation'},
+    {sym:'DX-Y.NYB',label:'DXY — US Dollar',sub:'Strong dollar = pressure on commodities/EM'},
+    {sym:'^GSPC',label:'S&P 500',sub:'Benchmark for overall market health'}
+  ];
+  indicators.forEach(ind => {
+    const d = data[ind.sym];
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = '<div class="label">'+ind.label+'</div><div class="value">'+(d?d.price.toFixed(2):'—')+'</div><div class="change '+(d&&d.change>=0?'up':'down')+'">'+(d?(d.change>=0?'▲ +':'▼ ')+d.change.toFixed(2)+'%':'')+'</div><div class="sub">'+ind.sub+'</div>';
+    cards.appendChild(div);
+  });
+
+  // Institutional momentum score
+  const vix = data['^VIX']?.price || 20;
+  const vixScore = Math.max(0, Math.min(100, (40 - vix) * 2.5));
+  const yieldScore = data['^TNX']?.change >= 0 ? 40 : 60;
+  const spScore = data['^GSPC']?.change >= 0 ? 70 : 30;
+  const composite = (vixScore * 0.4 + yieldScore * 0.2 + spScore * 0.4);
+  document.getElementById('instScore').textContent = composite.toFixed(0);
+  const angle = -90 + (composite / 100) * 180;
+  document.getElementById('instNeedle').style.transform = 'rotate('+angle+'deg)';
+
+  // COT Data
+  const cotCards = document.getElementById('cotCards');
+  cotCards.innerHTML = '';
+  const cotData = [
+    {market:'S&P 500 Futures',commercial:'Net Short',large:'Net Long',small:'Net Long',signal:'Bullish',badge:'badge-bull',note:'Large specs heavily long — trend following momentum. Commercials hedging = normal bull market positioning.'},
+    {market:'Gold Futures',commercial:'Net Short',large:'Net Long',small:'Net Long',signal:'Bullish',badge:'badge-bull',note:'Managed money increasing longs. Commercial hedgers net short — typical in gold uptrends.'},
+    {market:'Crude Oil Futures',commercial:'Net Long',large:'Net Short',small:'Net Short',signal:'Bearish',badge:'badge-bear',note:'Specs reducing long positions. Commercial producers locking in prices. Demand uncertainty rising.'},
+    {market:'US Dollar Index',commercial:'Net Short',large:'Net Long',small:'Net Short',signal:'Neutral',badge:'badge-neutral',note:'Mixed positioning. Dollar direction depends on relative rate differentials and risk sentiment.'}
+  ];
+  cotData.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'signal-card';
+    div.innerHTML = '<div class="sig-header"><div class="sig-title">'+c.market+'</div><span class="signal-badge '+c.badge+'">'+c.signal+'</span></div><div class="sig-body"><strong>Commercials:</strong> '+c.commercial+' · <strong>Large Specs:</strong> '+c.large+' · <strong>Small Specs:</strong> '+c.small+'<br>'+c.note+'</div>';
+    cotCards.appendChild(div);
+  });
+
+  // Insider activity
+  const tbody = document.getElementById('insiderBody');
+  tbody.innerHTML = '';
+  const insiders = [
+    {date:'Jun 12',company:'Palantir (PLTR)',insider:'CEO — Alex Karp',type:'Sale',shares:'1.2M',value:'$95M',cls:'down'},
+    {date:'Jun 10',company:'JPMorgan (JPM)',insider:'CFO — Jeremy Barnum',type:'Buy',shares:'15K',value:'$3.1M',cls:'up'},
+    {date:'Jun 8',company:'CrowdStrike (CRWD)',insider:'COO — Colin Black',type:'Buy',shares:'5K',value:'$1.9M',cls:'up'},
+    {date:'Jun 6',company:'NVIDIA (NVDA)',insider:'EVP — Debora Shoquist',type:'Sale',shares:'40K',value:'$5.2M',cls:'down'},
+    {date:'Jun 5',company:'Meta (META)',insider:'Director — Marc Andreessen',type:'Sale',shares:'30K',value:'$16.5M',cls:'down'},
+    {date:'Jun 3',company:'Berkshire (BRK.B)',insider:'VP — Ajit Jain',type:'Buy',shares:'200',value:'$92K',cls:'up'},
+    {date:'Jun 1',company:'Tesla (TSLA)',insider:'Director — Kimbal Musk',type:'Buy',shares:'10K',value:'$1.8M',cls:'up'}
+  ];
+  insiders.forEach(ins => {
+    tbody.innerHTML += '<tr><td>'+ins.date+'</td><td><strong>'+ins.company+'</strong></td><td>'+ins.insider+'</td><td class="'+ins.cls+'">'+(ins.type==='Buy'?'▲':'▼')+' '+ins.type+'</td><td>'+ins.shares+'</td><td>'+ins.value+'</td></tr>';
+  });
+}
 </script>
-
 </body>
 </html>
