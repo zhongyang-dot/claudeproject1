@@ -252,6 +252,59 @@
 
   /* Responsive TradingView widgets */
   .tradingview-widget-container { width: 100% !important; }
+
+  /* S&P 500 Hero */
+  .sp500-hero {
+    background: linear-gradient(135deg, var(--card), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sp500-hero .main {
+    min-width: 200px;
+  }
+  .sp500-hero .name {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .sp500-hero .price {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .sp500-hero .change {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .sp500-hero .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+  }
+  .sp500-hero .stat .label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .sp500-hero .stat .val {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sp500-timeframes {
+    margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
@@ -276,6 +329,46 @@
     <div class="tradingview-widget-container">
       <div id="tv-ticker"></div>
     </div>
+  </div>
+
+  <!-- S&P 500 Live Tracker -->
+  <div class="section">
+    <div class="section-title"><span class="dot dot-blue"></span>S&amp;P 500 Index (SPX)</div>
+    <div class="sp500-hero">
+      <div class="main">
+        <div class="name">S&amp;P 500</div>
+        <div class="price" id="sp500Price">—</div>
+        <div class="change" id="sp500Change">—</div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Day Range</div>
+          <div class="val" id="sp500DayRange">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Prev. Close</div>
+          <div class="val" id="sp500PrevClose">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">52-Week Range</div>
+          <div class="val" id="sp500YearRange">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Last Updated</div>
+          <div class="val" id="sp500Time">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs sp500-timeframes" id="sp500Timeframes">
+      <div class="tab" data-interval="5" data-range="1D">1D</div>
+      <div class="tab" data-interval="15" data-range="5D">5D</div>
+      <div class="tab active" data-interval="60" data-range="1M">1M</div>
+      <div class="tab" data-interval="D" data-range="6M">6M</div>
+      <div class="tab" data-interval="D" data-range="12M">1Y</div>
+      <div class="tab" data-interval="W" data-range="60M">5Y</div>
+      <div class="tab" data-interval="M" data-range="ALL">All</div>
+    </div>
+    <div class="widget-container" id="sp500Chart" style="height:460px;"></div>
   </div>
 
   <!-- Quick Prices -->
@@ -518,6 +611,89 @@ async function loadAllPrices() {
 loadAllPrices();
 // Auto-refresh every 2 minutes
 setInterval(loadAllPrices, 120000);
+
+// --- S&P 500 Hero: live price + stats (Yahoo Finance via CORS proxy) ---
+async function fetchSP500Quote() {
+  const yahooUrl = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=^GSPC`;
+  const proxyUrls = [
+    `https://corsproxy.io/?url=${encodeURIComponent(yahooUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
+    yahooUrl
+  ];
+  for (const url of proxyUrls) {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) continue;
+      const json = await resp.json();
+      const q = json.quoteResponse && json.quoteResponse.result && json.quoteResponse.result[0];
+      if (q && q.regularMarketPrice != null) return q;
+    } catch (e) {
+      console.warn(`S&P 500 quote fetch via ${url.substring(0, 40)}... failed:`, e);
+    }
+  }
+  return null;
+}
+
+function renderSP500Hero(q) {
+  const fmt = (n) => n == null ? '—' : n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!q) {
+    document.getElementById('sp500Price').textContent = 'Unavailable';
+    return;
+  }
+  const change = q.regularMarketChange || 0;
+  const changePct = q.regularMarketChangePercent || 0;
+  const up = change >= 0;
+  document.getElementById('sp500Price').textContent = fmt(q.regularMarketPrice);
+  const changeEl = document.getElementById('sp500Change');
+  changeEl.textContent = `${up ? '▲' : '▼'} ${up ? '+' : ''}${fmt(change)} (${up ? '+' : ''}${changePct.toFixed(2)}%)`;
+  changeEl.className = 'change ' + (up ? 'up' : 'down');
+  document.getElementById('sp500DayRange').textContent = `${fmt(q.regularMarketDayLow)} – ${fmt(q.regularMarketDayHigh)}`;
+  document.getElementById('sp500PrevClose').textContent = fmt(q.regularMarketPreviousClose);
+  document.getElementById('sp500YearRange').textContent = `${fmt(q.fiftyTwoWeekLow)} – ${fmt(q.fiftyTwoWeekHigh)}`;
+  document.getElementById('sp500Time').textContent = new Date().toLocaleTimeString();
+}
+
+async function loadSP500Hero() {
+  const q = await fetchSP500Quote();
+  renderSP500Hero(q);
+}
+loadSP500Hero();
+setInterval(loadSP500Hero, 60000);
+
+// --- S&P 500 Chart (timeframe-switchable) ---
+function loadSP500Chart(interval, range) {
+  const el = document.getElementById('sp500Chart');
+  el.innerHTML = '';
+  const s = document.createElement('script');
+  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.async = true;
+  const cfg = {
+    autosize: true,
+    symbol: "SP:SPX",
+    interval: interval,
+    timezone: "Etc/UTC",
+    theme: "dark",
+    style: "1",
+    locale: "en",
+    allow_symbol_change: false,
+    support_host: "https://www.tradingview.com",
+    hide_side_toolbar: false,
+    studies: ["STD;SMA"],
+    width: "100%",
+    height: "100%"
+  };
+  if (range) cfg.range = range;
+  s.textContent = JSON.stringify(cfg);
+  el.appendChild(s);
+}
+
+document.getElementById('sp500Timeframes').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('tab')) return;
+  document.querySelectorAll('#sp500Timeframes .tab').forEach(t => t.classList.remove('active'));
+  e.target.classList.add('active');
+  loadSP500Chart(e.target.dataset.interval, e.target.dataset.range);
+});
+loadSP500Chart('60', '1M');
 
 // --- Main Chart (Tabbed) ---
 const chartConfigs = {
